@@ -355,7 +355,9 @@ def test_whisperx_reutilise_les_modeles_entre_deux_transcriptions(monkeypatch):
         return object(), {"language": "fr"}
 
     class DiarizationPipeline:
-        def __init__(self, **kwargs):
+        # Signature de whisperx 3.8 / pyannote 4 : `token`, plus `use_auth_token`.
+        def __init__(self, model_name=None, token=None, device="cpu", cache_dir=None):
+            assert token and model_name == "pyannote/speaker-diarization-community-1"
             appels["diarisation"] += 1
 
         def __call__(self, audio):

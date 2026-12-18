@@ -308,7 +308,7 @@ def test_modal_server_se_charge_avec_sdk_modal_simule(monkeypatch):
     spec.loader.exec_module(module)
 
     assert enregistre["app_name"] == "verbatim-transcription"
-    assert enregistre["add_python"] == "3.10"
+    assert enregistre["add_python"] == "3.12"
     assert enregistre["function_kwargs"]["gpu"] == ["L4", "T4", "A10"]
     assert enregistre["function_kwargs"]["volumes"] == {"/runpod-volume": "verbatim-model-cache"}
     assert ("pod_server.py", "/pod_server.py") in enregistre["files"]

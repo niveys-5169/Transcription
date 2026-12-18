@@ -37,6 +37,10 @@ os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
 
 VALID_MODELS = {"tiny", "base", "small", "medium", "large-v3"}
 VOLUME_ROOT = "/runpod-volume"
+# Modèle de diarisation pyannote 4 (défaut de whisperx 3.8). Ses conditions
+# d'utilisation doivent être acceptées une fois avec le compte du jeton HF :
+# https://huggingface.co/pyannote/speaker-diarization-community-1
+DIARIZATION_MODEL = os.environ.get("DIARIZATION_MODEL") or "pyannote/speaker-diarization-community-1"
 _model_cache: dict[str, object] = {}
 _whisperx_model_cache: dict[tuple[str, str | None, str | None], object] = {}
 _align_model_cache: dict[str, tuple[object, object]] = {}
@@ -486,7 +490,9 @@ def _transcribe_with_whisperx(
                     # whisperx.diarize.
                     from whisperx.diarize import DiarizationPipeline
 
-                    diarizer = DiarizationPipeline(use_auth_token=token, device=device)
+                    diarizer = DiarizationPipeline(
+                        model_name=DIARIZATION_MODEL, token=token, device=device,
+                    )
                     with _model_cache_lock:
                         _diarizer_cache.clear()
                         _diarizer_cache[diarizer_key] = diarizer

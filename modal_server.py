@@ -39,12 +39,12 @@ JOB_TIMEOUT = int(os.environ.get("MODAL_JOB_TIMEOUT", str(4 * 3600)))
 
 ROOT_DIR = Path(__file__).resolve().parent
 
-# Même pile logicielle que le Dockerfile (CUDA 12.8 / Ubuntu 22.04, Python 3.10,
-# PyTorch 2.8.0, WhisperX 3.7.9, ctranslate2 4.5.0, pyannote.audio 3.4.0, cuDNN 9).
+# Même pile logicielle que le Dockerfile (CUDA 12.8 / Ubuntu 24.04, Python 3.12,
+# PyTorch 2.8.0, WhisperX 3.8.6, ctranslate2 4.5.0, pyannote.audio 4.2.0, cuDNN 9).
 image = (
     modal.Image.from_registry(
-        "nvidia/cuda:12.8.2-runtime-ubuntu22.04",
-        add_python="3.10",
+        "nvidia/cuda:12.8.1-runtime-ubuntu24.04",
+        add_python="3.12",
     )
     .env(
         {
@@ -53,14 +53,14 @@ image = (
             "PIP_NO_CACHE_DIR": "1",
             "PIP_ROOT_USER_ACTION": "ignore",
             "LD_LIBRARY_PATH": (
-                "/usr/local/lib/python3.10/site-packages/nvidia/cudnn/lib:"
-                "/usr/local/lib/python3.10/site-packages/nvidia/cublas/lib:"
-                "/usr/local/lib/python3.10/dist-packages/nvidia/cudnn/lib:"
-                "/usr/local/lib/python3.10/dist-packages/nvidia/cublas/lib"
+                "/usr/local/lib/python3.12/site-packages/nvidia/cudnn/lib:"
+                "/usr/local/lib/python3.12/site-packages/nvidia/cublas/lib:"
+                "/usr/local/lib/python3.12/dist-packages/nvidia/cudnn/lib:"
+                "/usr/local/lib/python3.12/dist-packages/nvidia/cublas/lib"
             ),
         }
     )
-    .apt_install("ffmpeg", "ca-certificates")
+    .apt_install("ffmpeg", "libpython3.12t64", "ca-certificates")
     .add_local_file(
         str(ROOT_DIR / "requirements.txt"),
         remote_path="/requirements.txt",
@@ -71,7 +71,7 @@ image = (
         "--index-url https://download.pytorch.org/whl/cu128 "
         "torch==2.8.0+cu128 torchaudio==2.8.0+cu128",
         "python3 -m pip install --no-cache-dir -r /requirements.txt",
-        'python3 -c "import torch, ctranslate2, whisperx, pyannote.audio, nvidia.cudnn"',
+        'python3 -c "import torch, torchcodec, ctranslate2, whisperx, pyannote.audio, nvidia.cudnn"',
     )
     .add_local_file(
         str(ROOT_DIR / "pod_server.py"),

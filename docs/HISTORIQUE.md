@@ -7,6 +7,31 @@ Depuis le plan v2, Verbatim utilise un pod HTTP RunPod avec WhisperX,
 alignement mot à mot et diarisation pyannote ; les détails d’usage et de
 validation sont maintenus dans [PLAN.md](PLAN.md) et [RECETTE.md](RECETTE.md).
 
+## 2026-12-18 — whisperx 3.7.9 → 3.8.6, pyannote 3.4.0 → 4.2.0
+
+Migration de la pile de diarisation, en gardant torch/torchaudio 2.8.0+cu128.
+
+- Cible demandée (torch/torchaudio 2.13) abandonnée : torchaudio s'arrête à
+  la 2.11.1 et toutes les versions de whisperx 3.8 déclarent `torch~=2.8.0`,
+  `torchaudio~=2.8.0`, `torchvision~=0.23`. Dépasser 2.8 ne se résout qu'avec
+  `--no-deps`, hors support.
+- pyannote 4.1+ exige Python >= 3.11 : base `nvidia/cuda:12.8.1-runtime-ubuntu24.04`
+  (Python 3.12) pour le Dockerfile et `add_python="3.12"` pour Modal.
+- `DiarizationPipeline(token=...)` remplace `use_auth_token=...` ; le modèle par
+  défaut devient `pyannote/speaker-diarization-community-1` (conditions
+  d'utilisation à accepter avec le compte du jeton HF ; `DIARIZATION_MODEL`
+  pour le changer).
+- pyannote 4 charge ses checkpoints avec `weights_only=False` ; la liste
+  d'autorisation de `pod_server._allow_pyannote_checkpoints` reste en secours.
+- torchcodec (tiré par whisperx) lit l'audio : ffmpeg est conservé dans l'image.
+- Premier build en échec sur `import torchcodec` : torchcodec charge
+  `libpython3.12.so.1.0`, absente de l'image. Le paquet `libpython3.12t64` est
+  installé dans le Dockerfile et dans l'image Modal.
+- Vérification au build ajoutée : `torch` en 2.8.x et `import torchcodec`. La
+  vérification `use_auth_token` de huggingface_hub est supprimée (obsolète).
+- **Non validé** : build d'image GPU et transcription réelle avec diarisation
+  (voir la liste de recette dans la description de la PR).
+
 ## 2026-11-22 — torch 2.5.1 → 2.8.0 (CVE-2025-32434)
 
 torch <= 2.5.1 permettait d'exécuter du code au chargement d'un modèle
