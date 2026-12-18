@@ -24,6 +24,9 @@ Migration de la pile de diarisation, en gardant torch/torchaudio 2.8.0+cu128.
 - pyannote 4 charge ses checkpoints avec `weights_only=False` ; la liste
   d'autorisation de `pod_server._allow_pyannote_checkpoints` reste en secours.
 - torchcodec (tiré par whisperx) lit l'audio : ffmpeg est conservé dans l'image.
+- Premier build en échec sur `import torchcodec` : torchcodec charge
+  `libpython3.12.so.1.0`, absente de l'image. Le paquet `libpython3.12t64` est
+  installé dans le Dockerfile et dans l'image Modal.
 - Vérification au build ajoutée : `torch` en 2.8.x et `import torchcodec`. La
   vérification `use_auth_token` de huggingface_hub est supprimée (obsolète).
 - **Non validé** : build d'image GPU et transcription réelle avec diarisation
