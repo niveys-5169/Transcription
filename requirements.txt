@@ -9,7 +9,7 @@
 # hors support. torch et torchaudio sont épinglés ensemble ; le Dockerfile
 # installe d'abord les roues CUDA 12.8 depuis PyTorch, et les versions
 # ci-dessous empêchent pip de les remplacer ensuite.
-torch==2.8.0
+torch==2.13.0
 torchaudio==2.8.0
 # whisperx 3.8.6 : passe à pyannote 4 (``token`` au lieu de ``use_auth_token``,
 # modèle de diarisation « community-1 ») et à torchcodec pour lire l'audio.
