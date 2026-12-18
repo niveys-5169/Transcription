@@ -14,7 +14,7 @@ Historiquement, l'application proposait deux moteurs :
 - **30 $/mois offerts :** crédit de calcul gratuit renouvelé chaque mois (soit environ 40 à 50 heures de transcription GPU par mois).
 - **Scale-to-zero automatique :** le conteneur GPU s'éteint automatiquement après **90 secondes d'inactivité** (`scaledown_window=90`). Quand vous ne transcrivez pas, vous payez **0,00 $**.
 - **Zéro build Docker manuel :** Modal construit l'image directement dans le cloud depuis [modal_server.py](file:///c:/Users/Famille/Documents/GitHub/Transcription/modal_server.py) en 3 minutes via `modal deploy modal_server.py`.
-- **Pile GPU de pointe :** CUDA 12.8, PyTorch 2.8.0, WhisperX 3.7.9 (`large-v3`), alignement mot à mot précis et diarisation Pyannote 3.4.0 sur GPU **NVIDIA L4** (ou T4).
+- **Pile GPU de pointe :** CUDA 12.8, PyTorch 2.8.0, WhisperX 3.8.6 (`large-v3`), alignement mot à mot précis et diarisation Pyannote 4.2.0 sur GPU **NVIDIA L4** (ou T4).
 
 ---
 
@@ -62,7 +62,7 @@ Le modèle `large-v3`, les modèles d'alignement et les poids de diarisation Pya
 ## 3. Sécurité et gestion du jeton Hugging Face
 
 1. **Jeton Hugging Face (`HF_TOKEN`) :**
-   - La diarisation Pyannote requiert un jeton Hugging Face (conditions d'utilisation de `pyannote/speaker-diarization-3.1`).
+   - La diarisation Pyannote requiert un jeton Hugging Face (conditions d'utilisation de `pyannote/speaker-diarization-community-1`, à accepter une fois sur Hugging Face avec le compte du jeton ; `DIARIZATION_MODEL` permet d'en choisir un autre).
    - Le jeton saisi dans Verbatim (section **Réglages**) est transmis dynamiquement dans l'en-tête HTTP `X-HF-Token` lors de la requête de transcription.
    - Le serveur Modal l'injecte dans son environnement d'exécution pour la durée du travail, sans nécessiter de configuration manuelle dans le tableau de bord Modal.
 
