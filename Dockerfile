@@ -7,7 +7,8 @@
 # dans doc/supported-tags.md. On y installe nous-mêmes le peu dont le pod a
 # besoin : Python 3.12 (celui d'Ubuntu 24.04), pip, ffmpeg (requis par
 # whisperx.load_audio et par torchcodec, que pyannote 4 utilise pour lire
-# l'audio). Ubuntu 22.04 (Python 3.10) ne convient plus : pyannote.audio 4.1+
+# l'audio ; torchcodec charge aussi libpython3.12.so.1.0, fournie par
+# libpython3.12t64). Ubuntu 22.04 (Python 3.10) ne convient plus : pyannote.audio 4.1+
 # exige Python >= 3.11.
 #
 # Les roues torch==2.8.0+cu128 embarquent leur propre runtime CUDA via les
@@ -23,7 +24,7 @@ ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 \
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-         python3 python3-pip ffmpeg ca-certificates \
+         python3 python3-pip libpython3.12t64 ffmpeg ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /requirements.txt

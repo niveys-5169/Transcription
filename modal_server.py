@@ -60,7 +60,7 @@ image = (
             ),
         }
     )
-    .apt_install("ffmpeg", "ca-certificates")
+    .apt_install("ffmpeg", "libpython3.12t64", "ca-certificates")
     .add_local_file(
         str(ROOT_DIR / "requirements.txt"),
         remote_path="/requirements.txt",
