@@ -1,0 +1,32 @@
+name: Tests
+
+# La construction Windows ne teste le code qu'après fusion dans main.
+# Ce contrôle léger le teste avant, sur chaque PR.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Tests Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Installer les dépendances de test
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Lancer les tests
+        run: python -m pytest -q
