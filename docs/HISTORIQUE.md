@@ -7,6 +7,18 @@ Depuis le plan v2, Verbatim utilise un pod HTTP RunPod avec WhisperX,
 alignement mot à mot et diarisation pyannote ; les détails d’usage et de
 validation sont maintenus dans [PLAN.md](PLAN.md) et [RECETTE.md](RECETTE.md).
 
+## 2026-12-29 — torch 2.8.0 → 2.13.0 (alertes Dependabot torch)
+
+- whisperx 3.8.x exige toujours `torch~=2.8.0` : il est installé avec
+  `--no-deps` depuis `requirements-nodeps.txt`, ses dépendances étant reprises
+  dans `requirements.txt`. Choix assumé, hors support de whisperx.
+- Roues CUDA 12.9 (ctranslate2 reste sur CUDA 12), torchaudio 2.11.0,
+  torchvision 0.28.0, torchcodec 0.16.0.
+- Vérification au build : exécution du VAD et de l'alignement français sur CPU.
+- **Non validé** : transcription et diarisation réelles sur GPU.
+- Retour arrière : annuler ce changement ; les images précédentes restent
+  disponibles sous le tag `transcription-pod:<sha>`.
+
 ## 2026-12-18 — whisperx 3.7.9 → 3.8.6, pyannote 3.4.0 → 4.2.0
 
 Migration de la pile de diarisation, en gardant torch/torchaudio 2.8.0+cu128.

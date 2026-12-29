@@ -2,20 +2,25 @@
 # Les versions sont verrouillées : toute mise à jour CUDA/Torch se fait dans
 # une PR dédiée, validée par la construction de l'image RunPod.
 #
-# torch 2.8 : torch <= 2.5.1 est touché par CVE-2025-32434 (corrigée en 2.6).
-# whisperx 3.8.x déclare torch~=2.8.0, torchaudio~=2.8.0 et torchvision~=0.23 :
-# aller au-delà (torch 2.9+, ou torchaudio, dont la dernière version est la
-# 2.11.1) rend la résolution impossible sans installer whisperx avec --no-deps,
-# hors support. torch et torchaudio sont épinglés ensemble ; le Dockerfile
-# installe d'abord les roues CUDA 12.8 depuis PyTorch, et les versions
+# torch 2.13 : première version sans les alertes connues (CVE corrigées en
+# 2.9.1, 2.10.0 et 2.13.0). whisperx 3.8.x déclare torch~=2.8.0 : il est donc
+# installé à part, sans ses contraintes, depuis requirements-nodeps.txt, et
+# ses dépendances sont reprises ici. Le Dockerfile installe d'abord les roues
+# CUDA 12.9 depuis PyTorch (CUDA 12, exigé par ctranslate2) ; les versions
 # ci-dessous empêchent pip de les remplacer ensuite.
-torch==2.8.0
-torchaudio==2.8.0
-# whisperx 3.8.6 : passe à pyannote 4 (``token`` au lieu de ``use_auth_token``,
-# modèle de diarisation « community-1 ») et à torchcodec pour lire l'audio.
-# Python >= 3.10 ; l'image est en 3.12 car pyannote 4.1+ exige >= 3.11.
-whisperx==3.8.6
-# torch 2.8.0 installe nvidia-cudnn-cu12 9.10 (cuDNN 9). ctranslate2 4.4.x
+torch==2.13.0
+torchaudio==2.11.0
+torchvision==0.28.0
+# torchcodec lit l'audio pour pyannote ; 0.14+ accepte torch >= 2.11.
+torchcodec==0.16.0
+# Dépendances de whisperx 3.8.6 (voir requirements-nodeps.txt).
+faster-whisper>=1.2.0
+nltk>=3.9.1
+numpy>=2.1.0
+omegaconf>=2.3.0
+pandas>=2.2.3
+triton>=3.3.0
+# torch installe nvidia-cudnn-cu12 (cuDNN 9). ctranslate2 4.4.x
 # exige cuDNN 8 — absent de l'image, d'où un crash natif « Could not load
 # library libcudnn_ops_infer.so.8 » qui tue le processus (pas une exception
 # Python) et fait redémarrer le conteneur. ctranslate2 >= 4.5.0 utilise

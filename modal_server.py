@@ -39,8 +39,8 @@ JOB_TIMEOUT = int(os.environ.get("MODAL_JOB_TIMEOUT", str(4 * 3600)))
 
 ROOT_DIR = Path(__file__).resolve().parent
 
-# Même pile logicielle que le Dockerfile (CUDA 12.8 / Ubuntu 24.04, Python 3.12,
-# PyTorch 2.8.0, WhisperX 3.8.6, ctranslate2 4.5.0, pyannote.audio 4.2.0, cuDNN 9).
+# Même pile logicielle que le Dockerfile (CUDA 12 / Ubuntu 24.04, Python 3.12,
+# PyTorch 2.13.0, WhisperX 3.8.6, ctranslate2 4.5.0, pyannote.audio 4.2.0, cuDNN 9).
 image = (
     modal.Image.from_registry(
         "nvidia/cuda:12.8.1-runtime-ubuntu24.04",
@@ -66,11 +66,18 @@ image = (
         remote_path="/requirements.txt",
         copy=True,
     )
+    .add_local_file(
+        str(ROOT_DIR / "requirements-nodeps.txt"),
+        remote_path="/requirements-nodeps.txt",
+        copy=True,
+    )
     .run_commands(
         "python3 -m pip install --no-cache-dir "
-        "--index-url https://download.pytorch.org/whl/cu128 "
-        "torch==2.8.0+cu128 torchaudio==2.8.0+cu128",
+        "--index-url https://download.pytorch.org/whl/cu129 "
+        "torch==2.13.0+cu129 torchaudio==2.11.0+cu129 torchvision==0.28.0+cu129 "
+        "torchcodec==0.16.0+cu129",
         "python3 -m pip install --no-cache-dir -r /requirements.txt",
+        "python3 -m pip install --no-cache-dir --no-deps -r /requirements-nodeps.txt",
         'python3 -c "import torch, torchcodec, ctranslate2, whisperx, pyannote.audio, nvidia.cudnn"',
     )
     .add_local_file(

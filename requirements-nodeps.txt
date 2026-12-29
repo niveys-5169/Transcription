@@ -1,0 +1,7 @@
+# Installé avec `pip install --no-deps`, après requirements.txt.
+# whisperx déclare torch~=2.8.0, torchaudio~=2.8.0, torchvision~=0.23 et
+# torchcodec<0.8 : des bornes qui retiendraient des versions de torch touchées
+# par des alertes de sécurité. Combinaison non prise en charge par whisperx :
+# à chaque montée, comparer ses dépendances à requirements.txt, et revenir à
+# une installation normale dès qu'une version accepte torch >= 2.13.
+whisperx==3.8.6

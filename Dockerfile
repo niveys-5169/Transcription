@@ -11,12 +11,12 @@
 # libpython3.12t64). Ubuntu 22.04 (Python 3.10) ne convient plus : pyannote.audio 4.1+
 # exige Python >= 3.11.
 #
-# Les roues torch==2.8.0+cu128 embarquent leur propre runtime CUDA via les
-# paquets pip nvidia-* (cuBLAS 12.8, cuDNN 9.10...). Le CUDA de l'image de
-# base ne sert qu'au pilote/conteneur ; il est déjà en 12.8, la même version
-# que les roues : aucun pilote plus récent n'est exigé des hôtes RunPod.
-# torch reste en 2.8 : toutes les versions de whisperx 3.8 déclarent
-# torch~=2.8.0 et torchaudio~=2.8.0 (voir requirements.txt).
+# Les roues torch==2.13.0+cu129 embarquent leur propre runtime CUDA via les
+# paquets pip nvidia-* (cuBLAS 12.9, cuDNN 9...). Le CUDA de l'image de
+# base ne sert qu'au pilote/conteneur ; il reste dans la même famille CUDA 12
+# que les roues.
+# whisperx est installé sans ses contraintes de version (voir
+# requirements-nodeps.txt).
 FROM nvidia/cuda:12.8.1-runtime-ubuntu24.04
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 \
@@ -27,7 +27,7 @@ RUN apt-get update \
          python3 python3-pip libpython3.12t64 ffmpeg ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /requirements.txt
+COPY requirements.txt requirements-nodeps.txt /
 # `python3 -m pip` plutôt que `pip` : garantit que l'installation atterrit
 # dans l'interprète que `python3 -u /pod_server.py`
 # exécutera réellement, même si l'image de base résout `pip` et `python3`
@@ -36,11 +36,13 @@ COPY requirements.txt /requirements.txt
 # plutôt que de livrer une image qui ne le découvre qu'à l'exécution — un
 # pod a échoué en production avec une dépendance de transcription absente.
 RUN python3 -m pip install --no-cache-dir \
-      --index-url https://download.pytorch.org/whl/cu128 \
-      torch==2.8.0+cu128 torchaudio==2.8.0+cu128 \
+      --index-url https://download.pytorch.org/whl/cu129 \
+      torch==2.13.0+cu129 torchaudio==2.11.0+cu129 torchvision==0.28.0+cu129 \
+      torchcodec==0.16.0+cu129 \
     && python3 -m pip install --no-cache-dir -r /requirements.txt \
+    && python3 -m pip install --no-cache-dir --no-deps -r /requirements-nodeps.txt \
     && python3 -c "import torch, torchcodec, ctranslate2, whisperx, pyannote.audio, os, nvidia.cudnn; \
-         assert torch.__version__.startswith('2.8.'), torch.__version__; \
+         assert torch.__version__.startswith('2.13.'), torch.__version__; \
          assert tuple(map(int, ctranslate2.__version__.split('.')[:2])) >= (4, 5), ctranslate2.__version__; \
          lib = os.path.join(list(nvidia.cudnn.__path__)[0], 'lib'); \
          assert os.path.exists(os.path.join(lib, 'libcudnn_ops.so.9')), lib" \
@@ -90,8 +92,15 @@ COPY pod_server.py /pod_server.py
 # le build échoue si un checkpoint pyannote n'est plus chargeable, au lieu
 # d'un pod qui ne le découvre qu'à la première transcription.
 RUN cd / && python3 -W ignore -c "import pod_server; pod_server._allow_pyannote_checkpoints(); \
-      from whisperx.vads.pyannote import load_vad_model; load_vad_model('cpu'); \
-      print('Modèle VAD pyannote chargé.')"
+      from whisperx.vads.pyannote import load_vad_model; vad = load_vad_model('cpu'); \
+      import numpy, torch; vad({'waveform': torch.zeros(1, 80000), 'sample_rate': 16000}); \
+      print('Modèle VAD pyannote chargé et exécuté.'); \
+      import whisperx; from whisperx.diarize import DiarizationPipeline; \
+      modele, meta = whisperx.load_align_model(language_code='fr', device='cpu', model_dir='/tmp/align'); \
+      texte = 'élève très prêt à la leçon du cœur'; \
+      r = whisperx.align([{'start': 0.0, 'end': 5.0, 'text': texte}], modele, meta, numpy.zeros(80000, dtype=numpy.float32), 'cpu'); \
+      assert r['segments'], r; print('Alignement français exécuté.')" \
+    && rm -rf /tmp/align
 
 # Cette image est exclusivement destinée au pod RunPod. Il démarre le serveur
 # HTTP qui expose `/health` et `/transcribe`.
