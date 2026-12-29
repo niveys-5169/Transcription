@@ -11,6 +11,7 @@ on:
       - Dockerfile
       - pod_server.py
       - requirements.txt
+      - requirements-nodeps.txt
       - .github/workflows/pod-image.yml
   # Une PR qui touche l'image la construit aussi, pour la tester sur RunPod
   # avant fusion : elle est poussée sous `:pr-<numéro>` uniquement, jamais
@@ -20,6 +21,7 @@ on:
       - Dockerfile
       - pod_server.py
       - requirements.txt
+      - requirements-nodeps.txt
       - .github/workflows/pod-image.yml
   workflow_dispatch: {}
 
