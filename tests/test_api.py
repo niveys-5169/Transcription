@@ -1,5 +1,6 @@
 """Test de bout en bout de l'API, avec un moteur de transcription simulé."""
 import json
+import threading
 import time
 import wave
 from pathlib import Path
@@ -287,11 +288,23 @@ def test_format_inconnu_refuse(client):
     assert client.get(f"/api/jobs/{job_id}/download/inconnu").status_code == 400
 
 
-def test_telechargement_avant_la_fin_refuse(client):
+def test_telechargement_avant_la_fin_refuse(client, monkeypatch):
+    # Le moteur attend le feu vert : le travail ne peut pas finir avant la requête.
+    feu_vert = threading.Event()
+
+    class MoteurRetenu(FauxMoteur):
+        def transcribe(self, *args, **kwargs):
+            assert feu_vert.wait(timeout=20)
+            yield from super().transcribe(*args, **kwargs)
+
+    monkeypatch.setitem(engines._ENGINES, "local", MoteurRetenu)
     job_id = _deposer(client)
-    db.update_job(job_id, status="queued")
-    assert client.get(f"/api/jobs/{job_id}/download/txt").status_code == 409
-    _attendre(client, job_id)
+    try:
+        assert client.get(f"/api/jobs/{job_id}/download/txt").status_code == 409
+    finally:
+        feu_vert.set()
+    assert _attendre(client, job_id)["status"] == "done"
+    assert client.get(f"/api/jobs/{job_id}/download/txt").status_code == 200
 
 
 def test_audio_extrait_telechargeable(client):
